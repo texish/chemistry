@@ -1,8 +1,20 @@
-module tests.packages.text
+module chemistry
 
 // `\ce` of the `chemistry` package: the counts and the charges of a formula, in the text and in a formula alike, the
 // arrows of a reaction, and what is said of one that cannot be read or does not balance.
-import tests.layout.assertNear
+import texish.testing.{
+  assertHas,
+  assertNear,
+  canvasOf,
+  ChosenFonts,
+  closed,
+  failing,
+  lengthIn,
+  linesWithin,
+  once,
+  runsIn as runsWithin,
+  styleOf,
+}
 
 // What a formula prints, from left to right: each character with how far it is above the baseline. The index of a glyph is
 // here the code point of its character.

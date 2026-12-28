@@ -6,6 +6,12 @@ The package `chemistry` sets chemical formulas and reactions, and draws molecule
 \use{chemistry}
 ```
 
+It comes with texish. A project with a manifest names it, with the version that it is set with:
+
+```sh
+texish add chemistry
+```
+
 ## Example
 
 ```texish

@@ -1,10 +1,21 @@
-module tests.packages.diagrams
+module chemistry
 
 // The drawings of the package `chemistry`: `\molecule` with its atoms, bonds and rings, and `\structure`. In the fonts of
 // the tests a letter is 6 wide and 8 high at 10pt, so a bond is 20 from atom to atom and ends 1.6 from a letter.
 import avin.math
-import tests.layout.assertNear
 import texish.layout.Color
+
+import texish.testing.{
+  assertNear,
+  attempt as attempted,
+  close,
+  Diagram,
+  diagram,
+  near,
+  Point as Spot,
+  refuses,
+  tone,
+}
 
 private molecule(body: string) -> Diagram = diagram(s"\\use{chemistry}\\molecule {$body}")
 
