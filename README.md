@@ -3,7 +3,7 @@
 The package `chemistry` sets chemical formulas and reactions, and draws molecules.
 
 ```text
-\use{chemistry}
+\usepackage{chemistry}
 ```
 
 It comes with texish. A project with a manifest names it, with the version that it is set with:
@@ -15,16 +15,16 @@ texish add chemistry
 ## Example
 
 ```texish
-\use{document}
-\use{chemistry}
+\usepackage{document}
+\usepackage{chemistry}
 
 Methane burns, \ce{CH4 + 2 O2 ->[heat] CO2 + 2 H2O}, and propane is \structure{CH3-CH2-CH3}.
 
 \begin{center}
-\molecule {
+\molecule{
   \atom{C}{H2C}
   \atom{O}{O}
-  \bond kind:double {C O}
+  \bond[kind=double]{C O}
 }
 \end{center}
 ```
@@ -37,7 +37,7 @@ The environments `center` and `align*` are those of the package `document`. The 
 ## \ce
 
 ```text
-\ce balance:on {formula or reaction}
+\ce[balance=true]{formula or reaction}
 ```
 
 Sets a formula or a reaction, in the text and in a formula of mathematics alike. It is written as chemists type it:
@@ -70,8 +70,8 @@ A line of text may end after an arrow and after a plus, and nowhere else in a re
 An `&` before the arrow says where the lines of an `align*` stand under each other:
 
 ```texish
-\use{document}
-\use{chemistry}
+\usepackage{document}
+\usepackage{chemistry}
 \begin{align*}
   \ce{Zn + 2 OH^- &-> ZnO + H2O + 2 e^-} \\
   \ce{Ag2O + H2O + 2 e^- &-> 2 Ag + 2 OH^-}
@@ -82,12 +82,12 @@ An `&` before the arrow says where the lines of an `align*` stand under each oth
 
 A reaction that does not have as many atoms of each element, or as many charges, on both sides of an arrow is warned of.
 Nothing is said of a reaction that has letters which are no elements, isotopes, or a substance written at the arrow.
-`balance:off` asks for no warning for one reaction, and `\set chemistrybalance {off}` for all that follow.
+`balance=false` asks for no warning for one reaction, and `\set chemistrybalance {false}` for all that follow.
 
 ## \structure
 
 ```text
-\structure scale:1 {chain}
+\structure[scale=1]{chain}
 ```
 
 Draws a chain on the line of the text, with its bonds as lines. `-`, `=` and `#` are bonds of one, two and three lines.
@@ -99,7 +99,7 @@ Ethanol is \structure{CH3-CH2-OH}, and acetylene \structure{HC#CH}.
 ## \molecule
 
 ```text
-\molecule scale:1 level:atom {…}
+\molecule[scale=1, level=atom]{…}
 ```
 
 Draws any other molecule from its atoms, bonds and rings. These commands exist only in its braces. Bonds may be written
@@ -109,7 +109,7 @@ a molecule too, and `\point{a}` is the place of the atom `a`.
 ### \atom
 
 ```text
-\atom options {name}{words}
+\atom[options]{name}{words}
 ```
 
 The words are a formula, as in `\ce`. Without words, `\atom{a}{}`, the atom is a corner where bonds meet. An atom stands to
@@ -117,66 +117,66 @@ the right of the one before it, or as its options say:
 
 | Option | What it is |
 |---|---|
-| `right:` `left:` `above:` `below:` | the atom that this one is beside: `above:C` |
-| `angle:` | the direction from the atom before, in degrees counterclockwise from the right |
-| `from:` | with `angle:`, the atom that it starts from, in place of the one before |
-| `at:` | a point: `at:(0,40)` |
-| `gap:` | the distance from border to border, where a bond of the usual length is not wanted |
-| `center:` | the letter that is on the point, to which the bonds go; it is found by itself: the C of `CH3` and of `H3C`, the O of `HO` |
-| `color:` | the color of the letters |
+| `right` `left` `above` `below` | the atom that this one is beside: `above=C` |
+| `angle` | the direction from the atom before, in degrees counterclockwise from the right |
+| `from` | with `angle`, the atom that it starts from, in place of the one before |
+| `at` | a point: `at=(0,40)` |
+| `gap` | the distance from border to border, where a bond of the usual length is not wanted |
+| `center` | the letter that is on the point, to which the bonds go; it is found by itself: the C of `CH3` and of `H3C`, the O of `HO` |
+| `color` | the color of the letters |
 
 ### \bond
 
 ```text
-\bond options {a b}
+\bond[options]{a b}
 ```
 
 Draws a bond from atom to atom. `{a b c}` draws two. A later bond between the same two atoms takes the place of the first.
 
 | Option | What it is | Default |
 |---|---|---|
-| `kind:` | `single`, `double`, `triple`, `wedge` or `hashed`; the last two are narrow at the first atom | `single` |
-| `side:` | where the second line of a double bond is: `above`, `below`, `left`, `right` or `center` | inside a ring, and else on the side with more neighbors |
-| `line:` | `solid`, `dashed` or `dotted` | `solid` |
-| `color:` | the ink | `chemistrycolor` |
+| `kind` | `single`, `double`, `triple`, `wedge` or `hashed`; the last two are narrow at the first atom | `single` |
+| `side` | where the second line of a double bond is: `above`, `below`, `left`, `right` or `center` | inside a ring, and else on the side with more neighbors |
+| `line` | `solid`, `dashed` or `dotted` | `solid` |
+| `color` | the ink | `chemistrycolor` |
 
 ### \ring
 
 ```text
-\ring options {name}{words}
+\ring[options]{name}{words}
 ```
 
 Makes the corners of a ring and the bonds between them, clockwise from the top. The corners of `\ring{a}{}` are `a1` to
-`a6`. The words are those of its atoms, one for each corner: `\ring sides:5 {a}{{} {} {} {} O}`.
+`a6`. The words are those of its atoms, one for each corner: `\ring[sides=5]{a}{{} {} {} {} O}`.
 
 | Option | What it is | Default |
 |---|---|---|
-| `sides:` | how many corners | `6` |
-| `turn:` | how far the ring is turned, in degrees clockwise | `0` |
-| `double:` | the bonds that are double, counted from the first corner: `double:{1 3 5}` | none |
-| `aromatic:` | `on` draws a circle in the ring | `off` |
+| `sides` | how many corners | `6` |
+| `turn` | how far the ring is turned, in degrees clockwise | `0` |
+| `double` | the bonds that are double, counted from the first corner: `double=1 3 5` | none |
+| `aromatic` | draws a circle in the ring | `false` |
 
 It takes the options for the place of an atom too.
 
 ```texish
-\use{document}
-\use{chemistry}
+\usepackage{document}
+\usepackage{chemistry}
 \begin{center}
-\molecule {
-  \ring double:{1 3 5} {a}{}
-  \atom above:a1 {O}{OH}
+\molecule{
+  \ring[double=1 3 5]{a}{}
+  \atom[above=a1]{O}{OH}
   \bond{a1 O}
 }
 \qquad
-\molecule {
+\molecule{
   \atom{C}{C}
-  \atom angle:90 from:C {H}{H}
-  \atom angle:210 from:C {F}{F}
-  \atom angle:330 from:C {Cl}{Cl}
-  \atom angle:290 from:C {Br}{Br}
+  \atom[angle=90, from=C]{H}{H}
+  \atom[angle=210, from=C]{F}{F}
+  \atom[angle=330, from=C]{Cl}{Cl}
+  \atom[angle=290, from=C]{Br}{Br}
   \bond{H C F}
-  \bond kind:wedge {C Br}
-  \bond kind:hashed {C Cl}
+  \bond[kind=wedge]{C Br}
+  \bond[kind=hashed]{C Cl}
 }
 \end{center}
 ```
@@ -184,17 +184,17 @@ It takes the options for the place of an atom too.
 ### Molecules in a reaction
 
 `\molecule{…} \ce{->} \molecule{…}` is a reaction. The middle of the first ring of a molecule is level with the arrow.
-Without a ring it is the first atom, or the middle of the corners where that atom is one. `level:a` puts the atom or ring
-`a` there instead, and `level:middle` the middle of the whole drawing.
+Without a ring it is the first atom, or the middle of the corners where that atom is one. `level=a` puts the atom or ring
+`a` there instead, and `level=middle` the middle of the whole drawing.
 
 ## Settings
 
-Set them after `\use{chemistry}`, with `\set`; the style and the colors that follow others with `\def` or `\set`.
+Set them after `\usepackage{chemistry}`, with `\set`; the style and the colors that follow others with `\renewcommand`.
 
 | Name | What it is | Default |
 |---|---|---|
-| `chemistrystyle` | style of the letters of formulas, in drawings too | `\upshape` |
-| `chemistrybalance` | `on` or `off`: whether a reaction that does not balance is warned of | `on` |
+| `\chemistrystyle` | style of the letters of formulas, in drawings too | `\upshape` |
+| `chemistrybalance` | `true` or `false`: whether a reaction that does not balance is warned of | `true` |
 | `chemistryarrowwidth` | the least width of an arrow | `2em` |
 | `chemistrycolor` | the ink of bonds | `drawingcolor` |
 | `chemistryrule` | the thickness of a bond | 0.6 of `drawingrule` |

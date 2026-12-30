@@ -20,7 +20,7 @@ import texish.testing.{
 // here the code point of its character.
 private pieces(source: string) -> Vector[(string, real)] =
   val signs =
-    once("\\use{chemistry}\n" + source).drawn(0).glyphs.sortBy(_.1).filter(_.0 != int(' '))
+    once("\\usepackage{chemistry}\n" + source).drawn(0).glyphs.sortBy(_.1).filter(_.0 != int(' '))
   val foot = signs.head.2
   signs.map((glyph, _, y) -> (char(glyph).toString, foot - y))
 
@@ -133,7 +133,7 @@ isotopes()
     ("^0_-1e", '0', '1'),
     ("^{0}_{-1}e", '0', '1'),
   ]
-    val signs = once(s"\\use{chemistry}\\ce{$body}").drawn(0).glyphs
+    val signs = once(s"\\usepackage{chemistry}\\ce{$body}").drawn(0).glyphs
     placeOf(c: char) -> (real, real)
       val found = signs.findLast(_.0 == int(c)).get
       (found.1, found.2)
@@ -153,7 +153,7 @@ chargeAndBond()
 @test("a state stands against its formula, with a space typed before it or not")
 states()
   width(body: string) -> real =
-    lengthIn(once(s"\\use{chemistry}\\setbox a \\hbox{\\ce{$body}}\\set w = {wd('a')}"), "w")
+    lengthIn(once(s"\\usepackage{chemistry}\\setbox a \\hbox{\\ce{$body}}\\set w = {wd('a')}"), "w")
   assertEq(printed("NaCl (aq)"), "NaCl(aq)")
   assertNear(width("NaCl (aq)"), width("NaCl(aq)"))
   assertEq(above(formula("Na+(aq)")), "+")
@@ -181,13 +181,16 @@ mathematics() = assertEq(printed("$x$ H2O"), "𝑥H2O")
 @test("letters are upright in italic text")
 upright()
   val run =
-    once(raw"\use{chemistry}{\font {lmroman} 10 italic word \ce{NaCl}}", fonts = ChosenFonts())
+    once(
+      raw"\usepackage{chemistry}{\normalfont\fontspec{Latin Modern Roman}\fontsize{10}\itshape word \ce{NaCl}}",
+      fonts = ChosenFonts(),
+    )
   assertEq(styleOf(run, "word"), "italic")
   assertEq(styleOf(run, "NaCl"), "")
 
 @test("the words of an arrow stand above it and below it, with their counts and their spaces")
 labelledArrows()
-  val run = once(raw"\use{chemistry}\ce{A ->[H2SO4, heat][$$\Delta$$] B}")
+  val run = once(raw"\usepackage{chemistry}\ce{A ->[H2SO4, heat][$$\Delta$$] B}")
   val glyphs = run.drawn(0).glyphs
   heightOf(c: char) -> real = glyphs.find(_.0 == int(c)).get.2
   assert(heightOf('S') < heightOf('A') < heightOf('Δ'))
@@ -197,14 +200,14 @@ labelledArrows()
 @test("arrows are equally long, and one with words grows with them")
 arrowWidths()
   width(body: string) -> real =
-    lengthIn(once(s"\\use{chemistry}\\setbox a \\hbox{\\ce{$body}}\\set w = {wd('a')}"), "w")
+    lengthIn(once(s"\\usepackage{chemistry}\\setbox a \\hbox{\\ce{$body}}\\set w = {wd('a')}"), "w")
   val plain = width("->")
   for arrow in ["<-", "=>", "<->", "<=>", "->[x]"] do assertNear(width(arrow), plain)
   assert(width("->[many words above it]") > plain + 10.0)
 
 @test("a line ends in a reaction after a plus or an arrow, and nowhere else")
 lineEnds()
-  val run = once(raw"\use{chemistry}\set parindent {0}\set hsize {50}\set rightskip {0 plus 1fil}\ce{2 H2O + 2 CO2 + 4 NH3 + 5 CuSO4.5H2O <- 2 H2O + 2 CO2 + 4 NH3 + 5 CuSO4.5H2O}\par")
+  val run = once(raw"\usepackage{chemistry}\set parindent {0}\set hsize {50}\set rightskip {0 plus 1fil}\ce{2 H2O + 2 CO2 + 4 NH3 + 5 CuSO4.5H2O <- 2 H2O + 2 CO2 + 4 NH3 + 5 CuSO4.5H2O}\par")
   val lines = run.sheets.flatMap(linesWithin).map(line -> canvasOf(line).glyphs.map(_.0))
     .filter(_.length > 1)
   assert(lines.length > 4, s"$lines")
@@ -215,7 +218,7 @@ lineEnds()
 @test("an arrow at the head of an aligned formula stands off from it as one inside does")
 aligned()
   val run =
-    once(raw"\use{chemistry}\setbox a \hbox{$$\ce{A}\ce{-> B}$$}\setbox b \hbox{$$\ce{A -> B}$$}\set v = {wd('a')}\set w = {wd('b')}")
+    once(raw"\usepackage{chemistry}\setbox a \hbox{$$\ce{A}\ce{-> B}$$}\setbox b \hbox{$$\ce{A -> B}$$}\set v = {wd('a')}\set w = {wd('b')}")
   assertNear(lengthIn(run, "v"), lengthIn(run, "w"))
 
 @test(
@@ -223,7 +226,7 @@ aligned()
 )
 linedUp()
   glyphsOf(body: string) -> Vector[(int, real, real)] =
-    once("\\use{chemistry}\\set chemistrybalance {off}" + body).drawn.flatMap(_.glyphs)
+    once("\\usepackage{chemistry}\\set chemistrybalance {false}" + body).drawn.flatMap(_.glyphs)
   val whole = raw"\ce{Zn + 2 OH^- &-> ZnO + H2O + 2 e^-} \\ \ce{Ag2O + 2 e^- &-> 2 Ag}"
   val parted = raw"\ce{Zn + 2 OH^-} &\ce{-> ZnO + H2O + 2 e^-} \\ \ce{Ag2O + 2 e^-} &\ce{-> 2 Ag}"
   for (begin, end) in [
@@ -265,14 +268,14 @@ strayColumns()
     raw"\begin{align*}\ce{A ->[x & y] B}\end{align*}",
     raw"\molecule{\atom{a}{C&H}}",
   ]
-    assertHas(failing(raw"\use{chemistry}" + body).0, advice)
+    assertHas(failing(raw"\usepackage{chemistry}" + body).0, advice)
   assertHas(
-    failing(raw"\use{chemistry}$$$$\ce{A &-> B}$$$$").0,
+    failing(raw"\usepackage{chemistry}$$$$\ce{A &-> B}$$$$").0,
     raw"Use \begin{align*} in place of the display",
   )
 
 private warned(body: string) -> Vector[string] =
-  once("\\use{chemistry}" + body).warnings
+  once("\\usepackage{chemistry}" + body).warnings
 
 @test("a reaction that does not balance is warned of, with what differs")
 unbalanced()
@@ -312,12 +315,12 @@ balanced()
 
 @test("the warning is turned off for one reaction and for all")
 balanceOff()
-  assertEq(warned(raw"\ce balance:off {H2 -> H}"), [])
-  assertEq(warned(raw"\set chemistrybalance {off}\ce{H2 -> H}"), [])
-  assertEq(warned(raw"\set chemistrybalance {off}\ce balance:on {H2 -> H}").length, 1)
+  assertEq(warned(raw"\ce[balance=false]{H2 -> H}"), [])
+  assertEq(warned(raw"\set chemistrybalance {false}\ce{H2 -> H}"), [])
+  assertEq(warned(raw"\set chemistrybalance {false}\ce[balance=true]{H2 -> H}").length, 1)
   assertHas(
-    failing(raw"\use{chemistry}\ce balance:no {H2}").0,
-    raw"\ce: balance: is on or off, not 'no'",
+    failing(raw"\usepackage{chemistry}\ce[balance=no]{H2}").0,
+    raw"\ce: balance is true or false, not 'no'",
   )
 
 @test("what cannot be read in a formula is an error that says what is possible")
@@ -333,13 +336,13 @@ unread()
     ("CaOH)2", "')' closes nothing in 'CaOH)2'"),
     ("A ->[heat B", "'[' is not closed"),
   ]
-    assertHas(failing(s"\\use{chemistry}\\ce{$body}").0, said)
+    assertHas(failing(s"\\usepackage{chemistry}\\ce{$body}").0, said)
 
 @test("an empty formula prints nothing")
-nothing() = assertEq(once(raw"\use{chemistry}a\ce{}b").drawn(0).glyphs.length, 2)
+nothing() = assertEq(once(raw"\usepackage{chemistry}a\ce{}b").drawn(0).glyphs.length, 2)
 
 @test("an arrow by itself is as wide as chemistryarrowwidth, with no room at one of its ends")
 arrowAlone()
   for arrow in ["->", "<-", "<->", "<=>", "=>"]
-    val run = once(s"\\use{chemistry}\\setbox a \\hbox{\\ce{$arrow}}\\set w = {wd('a')}")
+    val run = once(s"\\usepackage{chemistry}\\setbox a \\hbox{\\ce{$arrow}}\\set w = {wd('a')}")
     assertNear(lengthIn(run, "w"), 20.0)
