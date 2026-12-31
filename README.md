@@ -18,7 +18,7 @@ texish add chemistry
 \usepackage{document}
 \usepackage{chemistry}
 
-Methane burns, \ce{CH4 + 2 O2 ->[heat] CO2 + 2 H2O}, and propane is \structure{CH3-CH2-CH3}.
+Methane burns, \ce{CH4 + 2 O2 ->[heat] CO2 + 2 H2O}, and propane, which campers burn, is \structure{CH3-CH2-CH3}.
 
 \begin{center}
 \molecule{
