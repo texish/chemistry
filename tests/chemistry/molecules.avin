@@ -193,7 +193,7 @@ structures()
   assertEq(drawn.segments.length, 6)
   for label in drawn.labels do assertNear(label.at.1, drawn.labels(0).at.1)
   assertEq(diagram(raw"\usepackage{chemistry}\structure{CH - CH}").texts, ["CH", "CH"])
-  val run = attempted(raw"\usepackage{chemistry}\setbox a \hbox{\structure{CO-CO}}\setbox b \hbox{CO}\set over = {ht('a') - ht('b')}\set under = {dp('a') - dp('b')}")
+  val run = attempted(raw"\usepackage{chemistry}\setbox a \hbox{\structure{CO-CO}}\setbox other \hbox{CO}\set over = {ht('a') - ht('other')}\set under = {dp('a') - dp('other')}")
   assertNear(run.sound.value("over").asPoints.get, 0.0)
   assertNear(run.sound.value("under").asPoints.get, 0.0)
   refuses(

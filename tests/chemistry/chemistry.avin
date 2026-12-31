@@ -218,7 +218,7 @@ lineEnds()
 @test("an arrow at the head of an aligned formula stands off from it as one inside does")
 aligned()
   val run =
-    once(raw"\usepackage{chemistry}\setbox a \hbox{$$\ce{A}\ce{-> B}$$}\setbox b \hbox{$$\ce{A -> B}$$}\set v = {wd('a')}\set w = {wd('b')}")
+    once(raw"\usepackage{chemistry}\setbox a \hbox{$$\ce{A}\ce{-> B}$$}\setbox other \hbox{$$\ce{A -> B}$$}\set v = {wd('a')}\set w = {wd('other')}")
   assertNear(lengthIn(run, "v"), lengthIn(run, "w"))
 
 @test(
